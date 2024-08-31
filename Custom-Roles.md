@@ -25,6 +25,9 @@ public class FreezerRole : ImpostorRole, ICustomRole
 }
 ```
 
+And an in-game screenshot of the role:
+![Freezer Role](freezeButton.png)
+
 # `ICustomRole` Interface
 
 The `ICustomRole` interface contains various properties and methods that can be implemented to customize your role.
