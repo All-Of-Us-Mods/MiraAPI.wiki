@@ -146,5 +146,5 @@ public class FreezeButton : CustomActionButton<PlayerControl>
 }
 ```
 
-![Freeze button example](freezeButton.png)<br>
+![freezeButton](https://github.com/user-attachments/assets/e27cdf84-f280-4aa6-b2c5-4dea5c152fec)<br>
 *The Freeze button targeting another player in the game.*
