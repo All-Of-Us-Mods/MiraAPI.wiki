@@ -1,5 +1,3 @@
-# Custom Roles
-
 Roles are very simple in Mira API. There are 3 things you need to do to create a custom role:
 1. Create a class that inherits from a base game role (like `CrewmateRole`, `ImpostorRole`, etc) 
 2. Implement the `ICustomRole` interface from Mira API.
@@ -11,7 +9,7 @@ Note: For step 1, if you are making neutral roles, choose either `CrewmateRole` 
 
 Mira API handles everything else, from adding the proper options to the settings menu, to managing the role assignment at the start of the game. There are no extra steps on the developer's part.
 
-## Example
+# Example Role
 Here is an example of a role class:
 ```csharp
 [RegisterCustomRole]
@@ -29,7 +27,9 @@ public class FreezerRole : ImpostorRole, ICustomRole
 
 # `ICustomRole` Interface
 
-The `ICustomRole` interface contains various properties and methods that can be implemented to customize your role. Keep in mind that since custom roles are required to inherit from a `RoleBehaviour` class, you can also override any of the methods from `RoleBehaviour` to further customize your role.
+The `ICustomRole` interface contains various properties and methods that can be implemented to customize your role.
+
+**Keep in mind that since custom roles are required to inherit from a `RoleBehaviour` class, you can also override any of the methods from `RoleBehaviour` to further customize your role.**
 
 Here are the available properties:
 

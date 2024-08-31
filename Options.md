@@ -1,10 +1,8 @@
-﻿# Custom Options
-
-Options are pretty simple in Mira API. Mira API handles all the hard work behind the scenes, so developers only have to follow a few steps to create their custom options. 
+﻿Options are pretty simple in Mira API. Mira API handles all the hard work behind the scenes, so developers only have to follow a few steps to create their custom options. 
 
 The Options API is split up into Groups and Options. Every Option is required to be part of a Group.
 
-## Option Groups
+# Option Groups
 
 To create a group, you need to create a class that inherits from the `AbstractOptionGroup` abstract class.
 This class contains the following properties:
@@ -27,7 +25,7 @@ public class MyOptionsGroup : AbstractOptionGroup
 }
 ```
 
-## Accessing Option Groups
+# Accessing Option Groups
 
 You can access any group class from any place in your code using the `OptionGroupSingleton` class like this:
 ```csharp
@@ -36,13 +34,13 @@ var myGroup = OptionGroupSingleton<MyOptionsGroup>.Instance; // gets the instanc
 Logger<MyPlugin>.Info(myGroup.MyNumberOption); // prints the value of the option to the console
 ```
 
-## Creating Options
+# Creating Options
 
 Once you have an options group, there are two ways to make the actual options:
 - Use an Option Attribute with a property.
 - Create a ModdedOption property.
 
-### Option Attributes
+## Option Attributes
 
 This is an example of using an Option Attribute on a property:
 ```csharp
@@ -63,13 +61,11 @@ ModdedNumberOption(
     NumberSuffixes suffixType = NumberSuffixes.None,
     bool zeroInfinity = false,
     Type roleType = null)
-    
-ModdedStringOption(string title, string[] values, Type roleType = null)
 
 ModdedToggleOption(string name, Type roleType = null)
 ```
 
-### ModdedOption Properties
+## ModdedOption Properties
 
 The main advantage to ModdedOption properties is the ability to set the Visible and ChangedEvent properties.
 
@@ -78,7 +74,6 @@ The Visible property is a function that determines if the option is visible or n
 Here is a list of the ModdedOption classes that Mira provides:
 - `ModdedEnumOption`
 - `ModdedNumberOption`
-- `ModdedStringOption`
 - `ModdedToggleOption`
 
 Here is an example class that uses these properties:
@@ -93,8 +88,6 @@ public class ExampleOptions2 : AbstractOptionGroup
     {
         Visible = () => OptionGroupSingleton<ExampleOptions2>.Instance.ToggleOpt1.Value,
     };
-
-    public ModdedStringOption StringOpt { get; } = new("String Opt", 0, ["Choice 1", "Choice 2", "Choice 3"]);
 
     public ModdedEnumOption EnumOpt { get; } = new("Enum Opt", 0, typeof(TestingData))
     {
