@@ -25,8 +25,9 @@ public class FreezerRole : ImpostorRole, ICustomRole
 }
 ```
 
-And an in-game screenshot of the role:
-![freezeButton](https://github.com/user-attachments/assets/1b29c0a1-bfbe-4807-baac-389a47b68132)
+And an in-game screenshot of the role:<br>
+![freezeButton](https://github.com/user-attachments/assets/2ca4b17e-27f0-47b9-ac96-0fda794a6322)
+
 
 
 # `ICustomRole` Interface
