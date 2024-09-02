@@ -48,7 +48,7 @@ Here are the available properties:
 | `MaxPlayers`          | `int`                   | No        | 15                                               | The maximum number of players that can have this role.                            |
 | `OptionsScreenshot`   | `LoadableAsset<Sprite>` | No        | MiraAssets.Empty                                 | The screenshot that will be displayed in the settings menu.                       |
 | `Icon`                | `LoadableAsset<Sprite>` | No        | MiraAssets.Empty                                 | The role's icon.                                                                  |
-| `AffectedByLight`     | `bool`                  | No        | Team == Crewmate                                 | Whether the role is affected by the lights sabotage.                              |
+| `AffectedByLightOnAirship`     | `bool`                  | No        | Team == Crewmate                                 | Whether the role is affected by the light affectors on Airship.                              |
 | `CanGetKilled`        | `bool`                  | No        | Team == Crewmate                                 | Whether the role can be killed.                                                   |
 | `CanKill`             | `bool`                  | No        | Team == Impostor                                 | Whether the role can kill.                                                        |
 | `CanUseVent`          | `bool`                  | No        | Team == Impostor                                 | Whether the role is able to use vents.                                            |
