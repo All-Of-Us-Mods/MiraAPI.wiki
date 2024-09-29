@@ -90,7 +90,7 @@ Here are the available methods:
 | `StringBuilder SetTabText()`                                   | No       | Returns `Helpers.CreateForThisRole(this)`                                                                       | Gets a StringBuilder to get the text for this role on the role tab.              |
 | `bool IsModifierApplicable(BaseModifier modifier)`             | No       | Returns true                                                                                                    | Checks if a given modifier is applicable to this role.                           |
 
-# `CustomRoleConfiguration` Class
+# `CustomRoleConfiguration` Struct
 
 | Property                   | Type                    | Default Value                                                                               | Description                                                                                                                                                                 |
 |----------------------------|-------------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
