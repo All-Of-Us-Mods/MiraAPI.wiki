@@ -22,7 +22,7 @@ public class FreezerRole : ImpostorRole, ICustomRole
     public ModdedRoleTeams Team => ModdedRoleTeams.Impostor;
     public LoadableAsset<Sprite> OptionsScreenshot => ExampleAssets.Banner;
     public CustomRoleConfiguration Configuration => new CustomRoleConfiguration {
-        MaxRoleCount = 2;
+        MaxRoleCount = 2,
     };
 }
 ```
