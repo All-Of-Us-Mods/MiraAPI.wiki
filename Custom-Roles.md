@@ -1,8 +1,7 @@
 Roles are very simple in Mira API. There are 3 things you need to do to create a custom role:
 1. Create a class that inherits from a base game role (like `CrewmateRole`, `ImpostorRole`, etc) 
 2. Implement the `ICustomRole` interface from Mira API.
-
-**Disclaimer: Make sure your plugin class has the following attribute `[ReactorModFlags(ModFlags.RequireOnAllClients)]` or else your roles will not register correctly.**
+3. **Make sure your plugin class has the following attribute `[ReactorModFlags(ModFlags.RequireOnAllClients)]` or else your roles will not register correctly.**
 
 Note: For step 1, it is recommended to use `CrewmateRole` for neutral roles, but you can inherit directly from RoleBehaviour if you'd like. However, you must override the IsDead property, otherwise, Il2Cpp will throw an error! 
 
@@ -27,6 +26,28 @@ public class FreezerRole : ImpostorRole, ICustomRole
 
 And an in-game screenshot of the role:<br>
 ![freezeButton](https://github.com/user-attachments/assets/2ca4b17e-27f0-47b9-ac96-0fda794a6322)
+
+# Using Custom Roles
+
+Since custom roles inherit from the vanilla `RoleBehaviour` class, you can usually use them in the same way you would use a vanilla role. For example, you can check a player's role like this:
+```csharp
+PlayerControl player = ...;
+if (player.Data.Role is FreezerRole freezer)
+{
+    // Do something with the freezer role
+}
+```
+
+However, there are some caveats due to strange Il2Cpp behaviour. One notable example is accessing the `RoleManager.Instance.AllRoles` list. Checking the type of the role using the same code as above will fail. Instead, you can compare the RoleId using the RoleId utility.
+```csharp
+foreach (var role in RoleManager.Instance.AllRoles)
+{
+    if ((RoleTypes)RoleId.Get<FreezerRole>() == role.Role)
+    {
+        // Do something with the freezer role
+    }
+}
+```
 
 # Role Utilities
 
