@@ -115,7 +115,7 @@ The following events are based on vanilla gameplay features. It is recommended t
 
 ### Meeting
 
-More information about the Meeting events can be found in the [Meetings page](Meetings-and-Voting.md).
+More information about the Meeting events can be found in the [Meetings page](Meetings-and-Voting).
 
 - `CheckForEndVotingEvent`: Triggered when the game checks for the end of voting. This event can be cancelled.
 - `HandleVoteEvent`: Triggered when a player votes. This event can be cancelled.
