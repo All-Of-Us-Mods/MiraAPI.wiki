@@ -1,4 +1,4 @@
-Mira API provides a powerful Events interface to simplify modding and improve compatibility between mods. It is highly recommended to use Mira Events instead of Harmony patches when applicable because Mira Events are designed for compatibility. In addition, Mira provides various built-in events for commonly patched functions to aid in compatibility. These events can be found in the `MiraAPI.Events.Vanilla` and `MiraAPI.Events.Mira` namespaces.
+Mira API provides a powerful Events interface to simplify modding and improve compatibility between mods. It is highly recommended to use Mira Events instead of Harmony patches when applicable because Mira Events are designed for compatibility. In addition, Mira provides various built-in events for commonly patched functions to aid in compatibility. These events are detailed in the [Built-in Events section](#built-in-events) below.
 
 The Events interface is made of two components, events and event handlers.
 
@@ -63,3 +63,7 @@ public static void UpdateSystemEventHandler(UpdateSystemEvent @event)
     Logger<ExamplePlugin>.Info(@event.SystemType.ToString());
 }
 ```
+
+# Built-in Events
+
+Mira API provides various built-in events under the `MiraAPI.Events.Vanilla` and `MiraAPI.Events.Mira` namespaces. 
