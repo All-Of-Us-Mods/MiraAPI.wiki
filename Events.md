@@ -1,11 +1,9 @@
-# Mira Events
-
 Mira API provides a powerful Events interface to simplify modding and improve compatibility between mods. It is highly recommended to use Mira Events instead of Harmony patches when applicable because Mira Events are designed for compatibility. In addition, Mira provides various built-in events for commonly patched functions to aid in compatibility. These events can be found in the `MiraAPI.Events.Vanilla` and `MiraAPI.Events.Mira` namespaces.
 
 The Events interface is made of two components, events and event handlers.
 
 
-## Events
+# Events
 
 All events are defined in a class that inherits from MiraEvent. Event classes can have an arbitrary number of members, specified by the developer's requirements. For example, the CompleteTaskEvent below, which is provided in Mira, has a property for the player who completed the task and a property for the task that was completed.
 ```cs
@@ -23,7 +21,7 @@ public class CompleteTaskEvent : MiraEvent
 }
 ```
 
-## Event Handlers
+# Event Handlers
 
 Event handlers are delegates that are invoked when an event is triggered. Every event handler has a return type of `void` and a single parameter, an object that inherits from `MiraEvent`. Event handlers also have a priority that determines the order they are called in. Lower values are run first, and can be set during registration. Event handlers can be registered with either of the following methods:
 
@@ -31,7 +29,7 @@ Event handlers are delegates that are invoked when an event is triggered. Every 
 - Use the `RegisterEventAttribute` on a method.
 
 
-### `RegisterEventHandler` and `UnregisterEventHandler`
+## `RegisterEventHandler` and `UnregisterEventHandler`
 
 The `RegisterEventHandler` method is more flexible because it can be called at any time and returns a `MiraEventHandle` that can be used to unregister the event handler later. To unregister an event with a `MiraEventHandle`, call `MiraEventManager.UnregisterEventHandler`. The priority of the event handler can be set with the `priority` parameter in the `RegisterEventHandler` method. The following example demonstrates the usage of the `RegisterEventHandler` and `UnregisterEventHandler` methods:
 
@@ -55,7 +53,7 @@ MiraEventManager.RegisterEventHandler<UpdateSystemEvent>(UpdateSystemEventHandle
 ```
 
 
-### `RegisterEventAttribute`
+## `RegisterEventAttribute`
 
 The `RegisterEventAttribute` is quick and simple. To use it, you must define a **static** method with a return type of void and a single parameter for the `MiraEvent`. To set the priority with a `RegisterEventAttribute`, set the `priority` parameter. The following example demonstrates the `RegisterEventAttribute`:
 ```cs
