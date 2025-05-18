@@ -84,14 +84,23 @@ public static void UpdateSystemEventHandler(UpdateSystemEvent @event)
 
 Mira API provides various built-in events under the `MiraAPI.Events.Vanilla` and `MiraAPI.Events.Mira` namespaces.
 
+## Mira Events
+
+The following events are based on Mira API features.
+
+- `MiraButtonClickEvent`: Triggered when a Mira button is clicked. This is only called locally, and triggered for every Mira button. This event can be cancelled.
+- `MiraButtonClickEvent<T>`: Triggered when a Mira button is clicked. This is only called locally, and triggered for a specific Mira button specified by the type `T`. This event can be cancelled.
+- `MiraButtonCancelledEvent`: Triggered when a Mira button event is cancelled. This is only called locally, and triggered for every Mira button.
+- `MiraButtonCancelledEvent<T>`: Triggered when a Mira button event is cancelled. This is only called locally, and triggered for a specific Mira button specified by the type `T`.
+
 ## Vanilla Events
 
-The following events are all based on vanilla gameplay features. It is recommended to use these events instead of Harmony patches.
+The following events are based on vanilla gameplay features. It is recommended to use these events instead of Harmony patches.
 
 ### Gameplay
 
 - `AfterMurderEvent`: Triggered after a successful murder. Exposes the killer, target, and the dead body, if one exists.
-- `BeforeMurderEvent`: Triggered before any murder. Exposes the killer and target. Can be cancelled.
+- `BeforeMurderEvent`: Triggered before any murder. Exposes the killer and target. This event can be cancelled.
 - `GameEndEvent`: Triggered after `EndGameManager.SetEverythingUp`. Exposes the `EndGameManager`. Can be used to display stats on the End Game screen.
 - `IntroBeginEvent`: Triggered when the IntroCutscene plays. Exposes the `IntroCutscene`.
 - `IntroEndEvent`: Triggered at the end of the IntroCutscene. Exposes the `IntroCutscene`.
@@ -100,9 +109,9 @@ The following events are all based on vanilla gameplay features. It is recommend
 
 ### Map
 
-- `CloseDoorsEvent`: Triggered when a door is closed. Exposes the room the door was closed in as a `SystemTypes`. Can be cancelled.
-- `PlayerOpenSabotageEvent`: Triggered when a player opens the Sabotage map. Exposes the `MapBehaviour` instance. Can be cancelled.
-- `UpdateSystemEvent`: Triggered when a ship system is updated. Exposes the player who updated the system, the system as a `SystemTypes`, and the update amount as a `byte`. Can be cancelled.
+- `CloseDoorsEvent`: Triggered when a door is closed. Exposes the room the door was closed in as a `SystemTypes`. This event can be cancelled.
+- `PlayerOpenSabotageEvent`: Triggered when a player opens the Sabotage map. Exposes the `MapBehaviour` instance. This event can be cancelled.
+- `UpdateSystemEvent`: Triggered when a ship system is updated. Exposes the player who updated the system, the system as a `SystemTypes`, and the update amount as a `byte`. This event can be cancelled.
 
 ### Meeting
 
@@ -114,3 +123,22 @@ More information about the Meeting events can be found in the [Meetings page](Me
 - `PopulateResultsEvent`: Triggered when the game populates the voting results. This event can be cancelled, but it is highly recommended to not cancel it.
 - `ProcessVotesEvent`: Triggered when Mira API processes custom votes.
 - `VotingCompleteEvent`: Triggered when the voting is complete.
+
+- `EjectionEvent`: Triggered when a player is ejected. Exposes the `ExileController`.
+- `EndMeetingEvent`: Triggered when the meeting ends. Exposes the `MeetingHud`.
+- `ReportBodyEvent`: Triggered when a body is reported. Exposes the player who reported, and data related to the body that was reported. If a meeting was called via the Emergency Meeting button, the body data will be null. This event can be cancelled.
+- `StartMeetingEvent`: Triggered when a meeting starts. Exposes the `MeetingHud`.
+
+### Player
+
+- `CompleteTaskEvent`: Triggered when a player completes a task. Exposes the player and the task that was completed.
+- `PlayerDeathEvent`: Triggered when a player dies. Exposes the player, the death reason, and a deady body if one exists.
+- `PlayerJoinEvent`: Triggered when a player joins the game. Exposes the `ClientData` of the player.
+- `PlayerLeaveEvent`: Triggered when a player leaves the game. Exposes the `ClientData` and disconnect reason.
+
+### Usables
+
+- `EnterVentEvent`: Triggered when a player enters a vent. Exposes the player and the vent that was entered. This event can be cancelled.
+- `ExitVentEvent`: Triggered when a player exits a vent. Exposes the player and the vent that was exited. This event can be cancelled.
+- `PlayerUseEvent`: Triggered when a player uses an IUsable. This is always run locally. Exposes the IUsable, whether it is a vent, and whether it is a "Primary Console" (this includes Consoles, MapConsoles, and SystemConsoles). This event can be cancelled.
+- `PlayerCanUseEvent`: Triggered by the HudManager to determine if an IUsable is usable by the local player. This is always run locally. Exposes the same properties as `PlayerUseEvent`. This event can be cancelled.
