@@ -1,17 +1,18 @@
 
-# Mira API
-
 A thorough, but simple, Among Us modding API and utility library that covers:
 - Roles
 - Options
 - Modifiers
 - Buttons
 - Custom Colors
+- Events
+- Voting
 - Assets
 - Compatibility
 - ~~Game Modes~~ (coming soon)
 
-Mira API strives to be simple and easy to use, while also using as many base game elements as possible. The result is a less intrusive, better modding API that covers general use cases.
+Mira API strives to be comprehensive, yet straightforward, while also using as many base game elements as possible.
+The result is a less intrusive, better modding API that covers general use cases.
 
 **Join the [Discord](https://discord.gg/all-of-us-launchpad-794950428756410429) for support and to stay updated on the latest releases**
 
@@ -37,8 +38,11 @@ After following these steps, your plugin class should resemble this example one:
 public partial class ExamplePlugin : BasePlugin, IMiraPlugin
 {
     public Harmony Harmony { get; } = new(Id);
+
     public string OptionsTitleText => "Mira API\nExample Mod";
+
     public ConfigFile GetConfigFile() => Config;
+
     public override void Load()
     {
         Harmony.PatchAll();
