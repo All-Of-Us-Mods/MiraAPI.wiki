@@ -1,6 +1,12 @@
-Mira API provides a powerful Events interface to simplify modding and improve compatibility between mods. It is highly recommended to use Mira Events instead of Harmony patches when applicable because Mira Events are designed for compatibility. In addition, Mira provides various built-in events for commonly patched functions to aid in compatibility. These events are detailed in the [Built-in Events section](#built-in-events) below.
+Mira API provides a powerful Events interface to simplify modding
+and improve compatibility between mods.
+It is highly recommended to use Mira Events
+instead of Harmony patches when applicable because
+Mira Events are designed for compatibility.
+In addition, Mira provides various built-in events for commonly patched functions to aid in compatibility.
+These events are detailed in the [Built-in Events section](#built-in-events) below.
 
-The Events interface is made of two components, events and event handlers.
+The Events interface is made of two parts, events and event handlers.
 
 
 # Events
@@ -21,7 +27,9 @@ public class CompleteTaskEvent : MiraEvent
 }
 ```
 
-Mira itself provides two different bases for events: `MiraEvent` and `MiraCancelableEvent`. Cancelable events can be cancelled by event handlers, preventing the original event from triggering. For example, the `BeforeMurderEvent` can be cancelled to stop a murder from happening.
+Mira itself provides two different bases for events: `MiraEvent` and `MiraCancelableEvent`.
+Cancelable events can be canceled by event handlers, preventing the original event from triggering.
+For example, the `BeforeMurderEvent` can be canceled to stop a murder from happening.
 
 Developers are not limited to the events provided by Mira itself. Developers can create new events in their own mods by creating a class that inherits from `MiraEvent`, then triggering it with `MiraEventManager.InvokeEvent`, like in the example below:
 
@@ -71,7 +79,10 @@ MiraEventManager.RegisterEventHandler<UpdateSystemEvent>(UpdateSystemEventHandle
 
 ## `RegisterEventAttribute`
 
-The `RegisterEventAttribute` is quick and simple. To use it, you must define a **static** method with a return type of void and a single parameter for the `MiraEvent`. To set the priority with a `RegisterEventAttribute`, set the `priority` parameter. The following example demonstrates the `RegisterEventAttribute`:
+The `RegisterEventAttribute` is quick and efficient.
+To use it, you must define a **static** method with a return type of void and a single parameter for the `MiraEvent`.
+To set the priority with a `RegisterEventAttribute`, set the `priority` parameter.
+The following example demonstrates the `RegisterEventAttribute`:
 ```csharp
 [RegisterEvent(5)] // priority of 5
 public static void UpdateSystemEventHandler(UpdateSystemEvent @event)
@@ -88,10 +99,10 @@ Mira API provides various built-in events under the `MiraAPI.Events.Vanilla` and
 
 The following events are based on Mira API features.
 
-- `MiraButtonClickEvent`: Triggered when a Mira button is clicked. This is only called locally, and triggered for every Mira button. This event can be cancelled.
-- `MiraButtonClickEvent<T>`: Triggered when a Mira button is clicked. This is only called locally, and triggered for a specific Mira button specified by the type `T`. This event can be cancelled.
-- `MiraButtonCancelledEvent`: Triggered when a Mira button event is cancelled. This is only called locally, and triggered for every Mira button.
-- `MiraButtonCancelledEvent<T>`: Triggered when a Mira button event is cancelled. This is only called locally, and triggered for a specific Mira button specified by the type `T`.
+- `MiraButtonClickEvent`: Triggered when a Mira button is clicked. This is only called locally, and triggered for every Mira button. This event can be canceled.
+- `MiraButtonClickEvent<T>`: Triggered when a Mira button is clicked. This is only called locally, and triggered for a specific Mira button specified by the type `T`. This event can be canceled.
+- `MiraButtonCancelledEvent`: Triggered when a Mira button event is canceled. This is only called locally, and triggered for every Mira button.
+- `MiraButtonCancelledEvent<T>`: Triggered when a Mira button event is canceled. This is only called locally, and triggered for a specific Mira button specified by the type `T`.
 
 ## Vanilla Events
 
@@ -100,8 +111,9 @@ The following events are based on vanilla gameplay features. It is recommended t
 ### Gameplay
 
 - `AfterMurderEvent`: Triggered after a successful murder. Exposes the killer, target, and the dead body, if one exists.
-- `BeforeMurderEvent`: Triggered before any murder. Exposes the killer and target. This event can be cancelled.
-- `GameEndEvent`: Triggered after `EndGameManager.SetEverythingUp`. Exposes the `EndGameManager`. Can be used to display stats on the End Game screen.
+- `BeforeMurderEvent`: Triggered before any murder. Exposes the killer and target. This event can be canceled.
+- `BeforeGameEndEvent`: Triggered before `GameManager.RpcEndGame`. Exposes the `GameOverReason`. This event can be canceled.
+- `GameEndEvent`: Triggered after `EndGameManager.SetEverythingUp`. Exposes the `EndGameManager`.
 - `IntroBeginEvent`: Triggered when the IntroCutscene plays. Exposes the `IntroCutscene`.
 - `IntroEndEvent`: Triggered at the end of the IntroCutscene. Exposes the `IntroCutscene`.
 - `RoundStartEvent`: Triggered at the beginning of each round (After IntroCutscene and after ExileController). Exposes a boolean property that determines if the event was triggered by the `IntroCutscene` or the `ExileController`.
@@ -109,36 +121,38 @@ The following events are based on vanilla gameplay features. It is recommended t
 
 ### Map
 
-- `CloseDoorsEvent`: Triggered when a door is closed. Exposes the room the door was closed in as a `SystemTypes`. This event can be cancelled.
-- `PlayerOpenSabotageEvent`: Triggered when a player opens the Sabotage map. Exposes the `MapBehaviour` instance. This event can be cancelled.
-- `UpdateSystemEvent`: Triggered when a ship system is updated. Exposes the player who updated the system, the system as a `SystemTypes`, and the update amount as a `byte`. This event can be cancelled.
+- `CloseDoorsEvent`: Triggered when a door is closed. Exposes the room the door was closed in as a `SystemTypes`. This event can be canceled.
+- `PlayerOpenSabotageEvent`: Triggered when a player opens the Sabotage map. Exposes the `MapBehaviour` instance. This event can be canceled.
+- `UpdateSystemEvent`: Triggered when a ship system is updated. Exposes the player who updated the system, the system as a `SystemTypes`, and the update amount as a `byte`. This event can be canceled.
 
 ### Meeting
 
 More information about the Meeting events can be found in the [Meetings page](Meetings-and-Voting).
 
-- `CheckForEndVotingEvent`: Triggered when the game checks for the end of voting. This event can be cancelled.
-- `HandleVoteEvent`: Triggered when a player votes. This event can be cancelled.
+Voting Events:
+- `CheckForEndVotingEvent`: Triggered when the game checks for the end of voting. This event can be canceled.
+- `HandleVoteEvent`: Triggered when a player votes. This event can be canceled.
 - `MeetingSelectEvent`: Triggered when a player selects a vote area in the meeting.
-- `PopulateResultsEvent`: Triggered when the game populates the voting results. This event can be cancelled, but it is highly recommended to not cancel it.
+- `PopulateResultsEvent`: Triggered when the game populates the voting results. This event can be canceled, but it is highly recommended to not cancel it.
 - `ProcessVotesEvent`: Triggered when Mira API processes custom votes.
 - `VotingCompleteEvent`: Triggered when the voting is complete.
 
+General Meeting Events:
 - `EjectionEvent`: Triggered when a player is ejected. Exposes the `ExileController`.
 - `EndMeetingEvent`: Triggered when the meeting ends. Exposes the `MeetingHud`.
-- `ReportBodyEvent`: Triggered when a body is reported. Exposes the player who reported, and data related to the body that was reported. If a meeting was called via the Emergency Meeting button, the body data will be null. This event can be cancelled.
+- `ReportBodyEvent`: Triggered when a body is reported. Exposes the player who reported, and data related to the body that was reported. If a meeting is called via the Emergency Meeting button, the body data will be null. This event can be canceled.
 - `StartMeetingEvent`: Triggered when a meeting starts. Exposes the `MeetingHud`.
 
 ### Player
 
 - `CompleteTaskEvent`: Triggered when a player completes a task. Exposes the player and the task that was completed.
-- `PlayerDeathEvent`: Triggered when a player dies. Exposes the player, the death reason, and a deady body if one exists.
+- `PlayerDeathEvent`: Triggered when a player dies. Exposes the player, the death reason, and a dead body if one exists.
 - `PlayerJoinEvent`: Triggered when a player joins the game. Exposes the `ClientData` of the player.
 - `PlayerLeaveEvent`: Triggered when a player leaves the game. Exposes the `ClientData` and disconnect reason.
 
 ### Usables
 
-- `EnterVentEvent`: Triggered when a player enters a vent. Exposes the player and the vent that was entered. This event can be cancelled.
-- `ExitVentEvent`: Triggered when a player exits a vent. Exposes the player and the vent that was exited. This event can be cancelled.
-- `PlayerUseEvent`: Triggered when a player uses an IUsable. This is always run locally. Exposes the IUsable, whether it is a vent, and whether it is a "Primary Console" (this includes Consoles, MapConsoles, and SystemConsoles). This event can be cancelled.
-- `PlayerCanUseEvent`: Triggered by the HudManager to determine if an IUsable is usable by the local player. This is always run locally. Exposes the same properties as `PlayerUseEvent`. This event can be cancelled.
+- `EnterVentEvent`: Triggered when a player enters a vent. Exposes the player and the vent that was entered. This event can be canceled.
+- `ExitVentEvent`: Triggered when a player exits a vent. Exposes the player and the vent that was exited. This event can be canceled.
+- `PlayerUseEvent`: Triggered when a player uses an IUsable. This is always run locally. Exposes the IUsable, whether it is a vent, and whether it is a "Primary Console" (this includes Consoles, MapConsoles, and SystemConsoles). This event can be canceled.
+- `PlayerCanUseEvent`: Triggered by the HudManager to determine if an IUsable is usable by the local player. This is always run locally. Exposes the same properties as `PlayerUseEvent`. This event can be canceled.
