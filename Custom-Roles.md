@@ -1,11 +1,15 @@
-Roles are very simple in Mira API. There are 3 things you need to do to create a custom role:
-1. Create a class that inherits from a base game role (like `CrewmateRole`, `ImpostorRole`, etc) 
+Roles are straightforward in Mira API. There are two things you need to do to create a custom role:
+1. Create a class that inherits from a base game role (like `CrewmateRole`, `ImpostorRole`, etc.)
 2. Implement the `ICustomRole` interface from Mira API.
 3. **Make sure your plugin class has the following attribute `[ReactorModFlags(ModFlags.RequireOnAllClients)]` or else your roles will not register correctly.**
 
-Note: For step 1, it is recommended to use `CrewmateRole` for neutral roles, but you can inherit directly from RoleBehaviour if you'd like. However, you must override the IsDead property, otherwise, Il2Cpp will throw an error! 
+Note: For step 1, it is recommended to use `CrewmateRole` for neutral roles,
+but you can inherit directly from `RoleBehaviour` if you'd like.
+However, you must override the `IsDead` property, otherwise Il2Cpp will throw an error! 
 
-Mira API handles everything else, from adding the proper options to the settings menu, to managing the role assignment at the start of the game. There are no extra steps on the developer's part.
+Mira API handles everything else, from adding the proper options to the settings menu,
+to managing the role assignment at the start of the game.
+There are no extra steps on the developer's part.
 
 # Example Role
 Here is an example of a role class:
@@ -38,7 +42,10 @@ if (player.Data.Role is FreezerRole freezer)
 }
 ```
 
-However, there are some caveats due to strange Il2Cpp behaviour. One notable example is accessing the `RoleManager.Instance.AllRoles` list. Checking the type of the role using the same code as above will fail. Instead, you can compare the RoleId using the RoleId utility.
+However, there are some issues due to strange Il2Cpp behavior.
+One notable example is accessing the `RoleManager.Instance.AllRoles` list.
+Checking the type of the role using the same code as above will fail.
+Instead, you can compare the RoleId using the RoleId utility.
 ```csharp
 foreach (var role in RoleManager.Instance.AllRoles)
 {
@@ -87,7 +94,7 @@ The `ICustomRole` interface contains various properties and methods that can be 
 
 **Keep in mind that since custom roles are required to inherit from the vanilla `RoleBehaviour` class, you can also override any of the methods from `RoleBehaviour` to further customize your role.**
 
-Here are the available properties:
+The following properties can be implemented to customize your role:
 
 | Property              | Type                      | Required | Default Value  | Description                                                       |
 |-----------------------|---------------------------|----------|----------------|-------------------------------------------------------------------|
@@ -100,20 +107,24 @@ Here are the available properties:
 | `Configuration`       | `CustomRoleConfiguration` | Yes      | None           | The configuration of the role.                                    |
 | `RoleOptionGroup `    | `RoleOptionsGroup`        | No       | Based on team. | The group this role should be placed with in the role settings.   |
 | `IntroConfiguration`  | `TeamIntroConfiguration`  | No       | Based on team. | Defines custom parameters for the Team part of the IntroCutscene. |
-Here are the available methods:
 
-| Method Signature                                                                                                  | Required | Default Behavior                                                                                                | Description                                                                     |
-|-------------------------------------------------------------------------------------------------------------------|----------|-----------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| `int? GetChance()`                                                                                                | No       | Returns the role chance option as set in the config file for your plugin by Mira.                               | Get the chance from 0-100 for this role to appear in role selection.            |
-| `int? GetCount()`                                                                                                 | No       | Returns the role count option as set in the config file for your plugin by Mira.                                | Get the amount of players who should receive this role.                         |
-| `void SetChance(int chance)`                                                                                      | No       | Sets the role chance option in your plugin's config file.                                                       | Set the chance for this role to appear in role selection.                       |
-| `void SetCount(int count)`                                                                                        | No       | Sets the role count option in your plugin's config file.                                                        | Set the amount of players who should receive this role.                         |
-| `bool CanLocalPlayerSeeRole(PlayerControl player)`                                                                | No       | Impostors can see other impostors, but other players only see white.                                            | Determines whether the local player should see the role color.                  |
-| `bool SetupIntroTeam(IntroCutscene instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> yourTeam)`  | No       | Use vanilla team setup, except for "custom team" roles, which will display alone.                               | Set up the players who are visible in the intro sequence.                       |
-| `void HudUpdate(HudManager hudManager)`                                                                           | No       | None                                                                                                            | Runs on the HudManager.Update method for the LOCAL player only!                 |
-| `string? GetCustomEjectionMessage(NetworkedPlayerInfo player)`                                                    | No       | Returns $"{player.PlayerName} was The {this.RoleName}" if the role is an Impostor role. Otherwise returns null. | Gets a custom ejection message for when a player with this role is voted out.   |
-| `StringBuilder SetTabText()`                                                                                      | No       | Returns `Helpers.CreateForThisRole(this)`                                                                       | Gets a StringBuilder to get the text for this role on the role tab.             |
-| `bool IsModifierApplicable(BaseModifier modifier)`                                                                | No       | Returns true.                                                                                                   | Checks if a given modifier is applicable to this role.                          |
+The following methods exist to customize and interact with your role:
+
+| Method Signature                                                                                                 | Required | Default Behavior                                                                                                | Description                                                                     |
+|------------------------------------------------------------------------------------------------------------------|----------|-----------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| `void BindConfig(ConfigFile config)`                                                                             | No       | Binds the configuration options for this role to the provided ConfigFile.                                       |                                                                                 |
+| `void SaveToPreset(ConfigFile presetConfig, bool useDefault=false)`                                              | No       | Saves the role's configuration to a preset ConfigFile.                                                          |                                                                                 |
+| `void LoadFromPreset(ConfigFile presetConfig)`                                                                   | No       | Loads the role's configuration from a preset ConfigFile.                                                        |                                                                                 |
+| `int? GetChance()`                                                                                               | No       | Returns the role chance option as set in the config file for your plugin by Mira.                               | Get the chance from 0-100 for this role to appear in role selection.            |
+| `int? GetCount()`                                                                                                | No       | Returns the role count option as set in the config file for your plugin by Mira.                                | Get the amount of players who should receive this role.                         |
+| `void SetChance(int chance)`                                                                                     | No       | Sets the role chance option in your plugin's config file.                                                       | Set the chance for this role to appear in role selection.                       |
+| `void SetCount(int count)`                                                                                       | No       | Sets the role count option in your plugin's config file.                                                        | Set the amount of players who should receive this role.                         |
+| `bool CanLocalPlayerSeeRole(PlayerControl player)`                                                               | No       | Impostors can see other impostors, but other players only see white.                                            | Determines whether the local player should see the role color.                  |
+| `bool SetupIntroTeam(IntroCutscene instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> yourTeam)` | No       | Use vanilla team setup, except for "custom team" roles, which will display alone.                               | Set up the players who are visible in the intro sequence.                       |
+| `void HudUpdate(HudManager hudManager)`                                                                          | No       | None                                                                                                            | Runs on the HudManager.Update method for the LOCAL player only!                 |
+| `string? GetCustomEjectionMessage(NetworkedPlayerInfo player)`                                                   | No       | Returns $"{player.PlayerName} was The {this.RoleName}" if the role is an Impostor role. Otherwise returns null. | Gets a custom ejection message for when a player with this role is voted out.   |
+| `StringBuilder SetTabText()`                                                                                     | No       | Returns `Helpers.CreateForThisRole(this)`                                                                       | Gets a StringBuilder to get the text for this role on the role tab.             |
+| `bool IsModifierApplicable(BaseModifier modifier)`                                                               | No       | Returns true.                                                                                                   | Checks if a given modifier is applicable to this role.                          |
 
 # `CustomRoleConfiguration` Struct
 
@@ -123,10 +134,10 @@ Here are the available methods:
 | `DefaultRoleCount`         | `int`                       | 0                                                                                           | Gets the default number of players that will have this role.                                                                                                                |
 | `DefaultChance`            | `int`                       | 0                                                                                           | Gets the default chance of this role being assigned to a player.                                                                                                            |
 | `CanModifyChance`          | `bool`                      | true                                                                                        | Whether the chance of this role being assigned to a player can be modified in the Role Options menu.                                                                        |
-| `OptionsScreenshot`        | `LoadableAsset<Sprite>?`    | null                                                                                        | Gets the sprite used for the screenshot that will be displayed in the settings menu.                                                                                        |
+| `OptionsScreenshot `       | `LoadableAsset<Sprite>?`    | null                                                                                        | Gets the sprite used for the screenshot that will be displayed in the settings menu.                                                                                        |
 | `Icon`                     | `LoadableAsset<Sprite>?`    | null                                                                                        | Gets the sprite used for the role's icon.                                                                                                                                   |
 | `IntroSound`               | `LoadableAsset<AudioClip>?` | null                                                                                        | Gets the AudioClip used for the role sequence in the intro cutscene.                                                                                                        |
-| `AffectedByLightOnAirship` | `bool`                      | Team == Crewmate                                                                            | Whether the role is affected by light affectors on Airship.                                                                                                                 |
+| `AffectedByLightOnAirship` | `bool`                      | Team == Crewmate                                                                            | Whether the role is affected by light effects on Airship.                                                                                                                   |
 | `CanGetKilled`             | `bool`                      | Team == Crewmate                                                                            | Whether the role can be killed by the vanilla murder system.                                                                                                                |
 | `UseVanillaKillButton`     | `bool`                      | Team == Impostor                                                                            | Whether the role can use the vanilla kill button.                                                                                                                           |
 | `KillButtonOutlineColor`   | `UnityEngine.Color`         | Palette.ImpostorRed for Impostor, Palette.CrewmateBlue for Crewmate, RoleColor for Neutrals | Gets the Outline Color for kill button if the Vanilla Kill button is being used.                                                                                            |
