@@ -7,12 +7,12 @@ The Options API is split up into Groups and Options. Every Option is required to
 To create a group, you need to create a class that inherits from the `AbstractOptionGroup` abstract class.
 This class contains the following properties:
 
-| Property       | Type         | Required | Description                                                                                                    |
-|----------------|--------------|----------|----------------------------------------------------------------------------------------------------------------|
-| `GroupName`    | `string`     | Yes      | The name of the group.                                                                                         |
-| `GroupVisible` | `Func<bool>` | No       | A function that determines if the option is visible or not.                                                    |
-| `GroupColor`   | `Color`      | No       | The color of the group.                                                                                        |
-| `AdvancedRole` | `Type`       | No       | The role that will have access to these options. If not specified, the options will be available to all roles. |
+| Property         | Type         | Required | Description                                                                                                                |
+|------------------|--------------|----------|----------------------------------------------------------------------------------------------------------------------------|
+| `GroupName`      | `string`     | Yes      | The name of the group.                                                                                                     |
+| `GroupVisible`   | `Func<bool>` | No       | A function that determines if the option is visible or not.                                                                |
+| `GroupColor`     | `Color`      | No       | The color of the group.                                                                                                    |
+| `OptionableType` | `Type?`      | No       | The "object" this option group will be associated with. Mira currently supports roles and modifiers as "Optionable" types. |
 
 Here is an example of a group class:
 ```csharp
@@ -22,6 +22,35 @@ public class MyOptionsGroup : AbstractOptionGroup
     
     [ModdedNumberOption("My Number Option", min: 0, max: 10)]
     public float MyNumberOption { get; set; } = 5f;
+}
+```
+
+To associate a group with a specific role or modifier,
+you can set the `OptionableType` property or use the generic parameter.
+This is useful for role-specific options or modifier-specific options.
+
+Associating a group with a role will display the options in the role's settings menu,
+found by clicking the cog icon next to a role name.
+
+Associating a group with a modifier will display the options in the modifier's settings menu.
+
+```csharp
+public class MyRoleOptionsGroup : AbstractOptionGroup<MyRole> // using generic parameter
+{
+    public override string GroupName => "My Role Options";
+    
+    [ModdedNumberOption("My Role Uses", min: 0, max: 10)]
+    public float MyRoleUses { get; set; } = 5f;
+}
+
+public class MyModifierOptionsGroup : AbstractOptionGroup
+{
+    public override string GroupName => "My Modifier Options";
+
+    public override Type OptionableType => typeof(MyModifier); // setting the OptionableType property
+    
+    [ModdedNumberOption("My Modifier Uses", min: 0, max: 10)]
+    public float MyRoleUses { get; set; } = 5f;
 }
 ```
 
@@ -49,20 +78,20 @@ This is an example of using an Option Attribute on a property:
 public float SussyLevel { get; set; } = 4f; // You can set a default value here.
 ```
 
-Here are the available Option Attributes and their signatures:
+The following option attributes are currently available in Mira API:
 ```csharp
-ModdedEnumOption(string name, Type enumType, Type roleType = null)
+ModdedEnumOption(string name, Type enumType, string[]? values = null)
     
 ModdedNumberOption(
-    string name,
+    string title,
     float min,
     float max,
     float increment=1
     NumberSuffixes suffixType = NumberSuffixes.None,
-    bool zeroInfinity = false,
-    Type roleType = null)
+    string? formatString = null,
+    bool zeroInfinity = false)
 
-ModdedToggleOption(string name, Type roleType = null)
+ModdedToggleOption(string name)
 ```
 
 ## ModdedOption Properties
@@ -100,53 +129,5 @@ public enum TestingData
     Happy,
     Sad,
     Neutral,
-}
-```
-
-## Role Options
-
-In order to mark your options as role-specific, you need to specify the role type for the option or the group. Options that are marked as role-specific will only show up in the settings for that role.
-
-To set the role type for an entire group, set the `AdvancedRole` property on that group like this:
-```csharp
-public class MyOptionsGroup : AbstractOptionGroup
-{
-    public override string GroupName => "My Options";
-    public override Type AdvancedRole => typeof(MyRole); // this is the role that will have these options
-    
-    [ModdedNumberOption("Ability Uses", min: 0, max: 10)]
-    public float AbilityUses { get; set; } = 5f;
-}
-```
-
-To set the role type for individual options, specify the `roleType` parameter in the option like this:
-```csharp
-// this group doesnt specify a role, so it will show up in the global settings
-public class MyOptionsGroup : AbstractOptionGroup
-{
-    public override string GroupName => "My Options";
-    
-    // this option will only show up in the settings for MyRole
-    [ModdedNumberOption("Ability Uses", min: 0, max: 10, roleType: typeof(MyRole))]
-    public float AbilityUses { get; set; } = 5f;
-}
-```
-
-Here is an example class that specifies the role:
-```csharp
-public class TeleporterOptions : AbstractOptionGroup
-{
-    public override string GroupName => "Teleporter";
-
-    public override Type AdvancedRole => typeof(TeleporterRole); // this is the role that will have these options
-
-    [ModdedNumberOption("Teleport Cooldown", 5, 60, 2.5f, MiraNumberSuffixes.Seconds)]
-    public float TeleportCooldown { get; set; } = 5;
-
-    [ModdedNumberOption("Teleport Duration", 5, 25, 1, MiraNumberSuffixes.Seconds)]
-    public float TeleportDuration { get; set; } = 10;
-
-    [ModdedNumberOption("Zoom Distance", 4, 15)]
-    public float ZoomDistance { get; set; } = 6;
 }
 ```
