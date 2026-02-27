@@ -2,123 +2,138 @@
 
 # Creating Buttons
 
-To create a custom button, you need to create a class that inherits from `CustomActionButton`. This class should be decorated with the `RegisterButton` attribute. The `RegisterButton` attribute is used to register the button with the API. The button class should override the necessary properties and methods to define the button's behavior.
+To create a custom button, create a class that inherits from `CustomActionButton`. The API will automatically discover and register any class that extends `CustomActionButton` in your plugin assembly. Override the necessary properties and methods to define the button's behavior.
 
 Here is an example of a custom ability button class:
+
 ```csharp
-[RegisterButton]
 public class ExampleButton : CustomActionButton
 {
     public override string Name => "Example";
     public override float Cooldown => 10f;
-    public override float EffectDuration => 0f; // 0 means no effects.
+    public override float EffectDuration => 0f; // 0 means no effect.
     public override int MaxUses => 0; // 0 means unlimited uses.
     public override LoadableAsset<Sprite> Sprite => ExampleAssets.ExampleButton;
 
     public override bool Enabled(RoleBehaviour? role)
     {
-        return role is MyCustomRole; // only show button when the player has MyCustomRole role.
+        return role is MyCustomRole; // only show button when the player has MyCustomRole.
     }
 
     protected override void OnClick()
     {
-        Logger<MyPlugin>.Info("button clicked!"); // log a message when the button is clicked.
+        Logger<MyPlugin>.Info("button clicked!");
     }
 }
 ```
 
-**In case you need to access your `CustomActionButton` instance from another class, you can use the `CustomButtonSingleton` class like this:**
+To access your `CustomActionButton` instance from another class, use the `CustomButtonSingleton` class:
+
 ```csharp
-var myButton = CustomButtonSingleton<MyCoolButton>.Instance;
-myButton.ResetCooldownAndOrEffect(); // Reset the cooldown and effect of the button.
+var myButton = CustomButtonSingleton<ExampleButton>.Instance;
+myButton.ResetCooldownAndOrEffect();
 ```
 
 ## Button Properties and Methods
 
-The button API provides a lot of flexibility through various properties and methods.
 The following properties can be overridden to define the button's behavior:
 
-| Property                    | Type                    | Description                                                                                                  |
-|-----------------------------|-------------------------|--------------------------------------------------------------------------------------------------------------|
-| `Name`                      | `string`                | The name of the button.                                                                                      |
-| `InitialCooldown`           | `float`                 | The cooldown of the button at the start of the game.                                                         |
-| `Cooldown`                  | `float`                 | The cooldown of the button in seconds.                                                                       |
-| `Sprite`                    | `LoadableAsset<Sprite>` | The sprite of the button.                                                                                    |
-| `CooldownTimerFormatString` | `string`                | The format string for the cooldown text.                                                                     |
-| `EffectDuration`            | `float`                 | The duration of button's timed effect in seconds. When set to zero, the button will not have a timed effect. |
-| `MaxUses`                   | `int`                   | The maximum number of times the button can be used.                                                          |
-| `TextOutlineColor`          | `UnityEngine.Color`     | The color for the text outline on the button.                                                                |
-| `Location`                  | `ButtonLocation`        | The location of the button on the screen. Currently supports BottomLeft and BottomRight.                     |
+| Property                    | Type                    | Default                     | Description                                                                                                      |
+| --------------------------- | ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `Name`                      | `string`                | (abstract)                  | The name and label text of the button.                                                                           |
+| `Cooldown`                  | `float`                 | (abstract)                  | The cooldown duration in seconds.                                                                                |
+| `InitialCooldown`           | `float`                 | `Cooldown`                  | The cooldown applied at the start of the game.                                                                   |
+| `Sprite`                    | `LoadableAsset<Sprite>` | (abstract)                  | The sprite of the button.                                                                                        |
+| `EffectDuration`            | `float`                 | `0`                         | The duration of the button's timed effect in seconds. When set to zero, the button will not have a timed effect. |
+| `MaxUses`                   | `int`                   | `0` (infinite)              | The maximum number of times the button can be used. Set to `0` for unlimited uses when `ZeroIsInfinite` is true. |
+| `UsesMode`                  | `ButtonUsesMode`        | `ButtonUsesMode.PerGame`    | Controls whether uses reset each round or persist for the whole game.                                            |
+| `Keybind`                   | `BaseKeybind?`          | `null`                      | An optional keybind that triggers the button. If null, no keybind is registered.                                 |
+| `CooldownTimerFormatString` | `string`                | `"0"`                       | The format string for the cooldown timer text.                                                                   |
+| `PauseTimerInVent`          | `bool`                  | `false`                     | When true, the cooldown and effect timer will not decrease while the player is venting.                          |
+| `TextOutlineColor`          | `Color`                 | `Color.clear`               | The color of the text outline on the button. Set to `Color.clear` to disable.                                    |
+| `Location`                  | `ButtonLocation`        | `ButtonLocation.BottomLeft` | The location of the button on the screen. Supports `BottomLeft` and `BottomRight`.                               |
+| `ZeroIsInfinite`            | `bool`                  | `true`                      | When true, `MaxUses` of `0` means unlimited. When false, unlimited is indicated by `-1`.                         |
 
-The following properties cannot be overridden, but can be used to access the button's state:
+The following properties cannot be overridden but can be read to access the button's current state:
 
-| Property       | Type            | Description                                                                                                                              |
-|----------------|-----------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| `HasEffect`    | `bool`          | Indicates if the button has a timed effect. Get only.                                                                                    |
-| `LimitedUses`  | `bool`          | Indicates if the button has a limited number uses. Get only.                                                                             |
-| `EffectActive` | `bool`          | Indicates if the button's timed effect is active. This property has a protected setter.                                                  |
-| `TimerPaused`  | `bool`          | Indicates whether the time is paused or not. Can be set or get.                                                                          |
-| `UsesLeft`     | `int`           | The number of uses left for the button. This property has a protected setter, but there are various utility methods to interact with it. |
-| `Timer`        | `float`         | The current timer value for the button. This property has a protected setter, but there are various utility methods to interact with it. |
-| `Button`       | `ActionButton?` | The actual button object, created by `CreateButton`.                                                                                     |
+| Property       | Type            | Description                                                                 |
+| -------------- | --------------- | --------------------------------------------------------------------------- |
+| `HasEffect`    | `bool`          | True if `EffectDuration` is greater than zero. Get only.                    |
+| `LimitedUses`  | `bool`          | True if the button has a finite number of uses. Get only.                   |
+| `EffectActive` | `bool`          | True if the button's timed effect is currently active.                      |
+| `TimerPaused`  | `bool`          | True if the timer is currently paused.                                      |
+| `UsesLeft`     | `int`           | The number of uses remaining. Use the utility methods below to modify this. |
+| `Timer`        | `float`         | The current timer value. Use the utility methods below to modify this.      |
+| `Button`       | `ActionButton?` | The underlying game button object, created automatically by the API.        |
+| `KeybindIcon`  | `GameObject?`   | The keybind icon game object, available when a keybind is assigned.         |
 
-The CustomActionButton class also provides the following methods.
-Most have default implementations that can be overridden to customize the button's behavior.
+The `CustomActionButton` class provides the following methods. Most have default implementations that can be overridden to customize behavior:
 
-| Method Signature                                                          | Description                                                                                                                                                                                                                                        |
-|---------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `void CreateButton(Transform parent)`                                     | Used to create the button object in the HUD. Usually should not be overridden.                                                                                                                                                                     |
-| `void SetButtonLocation(ButtonLocation location, bool moveButton = true)` | Sets the button's location in the HUD.                                                                                                                                                                                                             |
-| `void ResetCooldownAndOrEffect()`                                         | Resets the timer to the cooldown value and disables an active effect if there is one. This is automatically called when meetings start and end.                                                                                                    |
-| `void SetTextOutline(UnityEngine.Color color)`                            | Sets the outline color of the text.                                                                                                                                                                                                                |
-| `void OverrideSprite(Sprite sprite)`                                      | Overrides the button's sprite with the provided sprite.                                                                                                                                                                                            |
-| `void OverrideName(string name)`                                          | Overrides the button's name text with the provided name.                                                                                                                                                                                           |
-| `void SetTimer(float value)`                                              | Sets the timer value to the provided value.                                                                                                                                                                                                        |
-| `void IncreaseTimer(float value)`                                         | Increases the timer value by the provided value.                                                                                                                                                                                                   |
-| `void DecreaseTimer(float value)`                                         | Decreases the timer value by the provided value.                                                                                                                                                                                                   |
-| `void SetTimerPaused(bool val)`                                           | Pause or unpause the timer.                                                                                                                                                                                                                        |
-| `void SetUses(int value)`                                                 | Sets the uses left value to the provided value.                                                                                                                                                                                                    |
-| `void IncreaseUses(int value)`                                            | Increases the uses left value by the provided value.                                                                                                                                                                                               |
-| `void DecreaseUses(int value)`                                            | Decreases the uses left value by the provided value.                                                                                                                                                                                               |
-| `void FixedUpdate(PlayerControl playerControl)`                           | Called on the local player's `FixedUpdate()` if this button is enabled for the local player.                                                                                                                                                       |
-| `void OnClick()`                                                          | Called when the button is clicked. This is not the actual click handler! This method is only called if the button can be used.                                                                                                                     |
-| `bool Enabled(RoleBehaviour? role)`                                       | Determines if a button should be enabled for a given role.                                                                                                                                                                                         |
-| `void OnEffectEnd()`                                                      | If the button has a timed effect, this method will be called when that effect has ended.                                                                                                                                                           |
-| `bool CanClick()`                                                         | Determines if the button can be clicked. By default, it takes into account the timer, effect, and uses.                                                                                                                                            |
-| `bool CanUse()`                                                           | Determines if the button should be lit up, indicating it is possible to use.                                                                                                                                                                       |
-| `void SetActive(bool visible, RoleBehaviour role)`                        | Called when the `HudManager.SetActive()` method is called. This is needed so the button can be hidden in certain scenarios like when the map is opened.                                                                                            |
-| `void ClickHandler()`                                                     | Called when the button is clicked. This is the actual click handler. By default it checks the `CanUse()` method, reduces the remaining uses, calls the `OnClick()` method, then sets the necessary cooldown, either for button cooldown or effect. |
-| `void FixedUpdateHandler(PlayerControl playerControl)`                    | This method handles the Timer cooldown and other things bound to Update. After handling all the logic it calls `FixedUpdate()`                                                                                                                     |
+| Method Signature                                                          | Description                                                                                                                                                                       |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `void CreateButton(Transform parent)`                                     | Creates the button object in the HUD. Should not normally be overridden.                                                                                                          |
+| `void SetButtonLocation(ButtonLocation location, bool moveButton = true)` | Changes the button's location in the HUD.                                                                                                                                         |
+| `void ResetCooldownAndOrEffect()`                                         | Resets the timer to the cooldown value and ends any active effect. Called automatically when meetings start and end.                                                              |
+| `void SetTextOutline(Color color)`                                        | Sets the outline color of the button's label text.                                                                                                                                |
+| `void OverrideSprite(Sprite sprite)`                                      | Replaces the button's sprite.                                                                                                                                                     |
+| `void OverrideName(string name)`                                          | Replaces the button's label text.                                                                                                                                                 |
+| `void SetTimer(float value)`                                              | Sets the timer to the given value.                                                                                                                                                |
+| `void IncreaseTimer(float value)`                                         | Increases the timer by the given value.                                                                                                                                           |
+| `void DecreaseTimer(float value)`                                         | Decreases the timer by the given value.                                                                                                                                           |
+| `void SetTimerPaused(bool val)`                                           | Pauses or unpauses the timer.                                                                                                                                                     |
+| `void SetUses(int value)`                                                 | Sets the remaining uses to the given value.                                                                                                                                       |
+| `void IncreaseUses(int value)`                                            | Increases the remaining uses by the given value.                                                                                                                                  |
+| `void DecreaseUses(int value)`                                            | Decreases the remaining uses by the given value.                                                                                                                                  |
+| `void OnClick()`                                                          | Called when the button is successfully clicked. This is a callback, not the click handler itself. Only called when the button is able to be used.                                 |
+| `bool Enabled(RoleBehaviour? role)`                                       | Determines whether the button should be active for the given role.                                                                                                                |
+| `void OnEffectEnd()`                                                      | Called when the button's timed effect ends.                                                                                                                                       |
+| `bool IsEffectCancellable()`                                              | Returns whether the player can cancel the active effect early by clicking the button again. False by default.                                                                     |
+| `bool CanClick()`                                                         | Determines if the button can be clicked. By default checks the timer, effect state, and uses.                                                                                     |
+| `bool CanUse()`                                                           | Determines whether the button should be lit up. Does not include the timer check; that is handled by `CanClick()`.                                                                |
+| `void SetActive(bool visible, RoleBehaviour role)`                        | Called by `HudManager.SetHudActive()`. Controls button visibility in scenarios like when the map is open.                                                                         |
+| `void ClickHandler()`                                                     | The actual click handler. Checks `CanUse()`, reduces remaining uses, calls `OnClick()`, then sets the cooldown or starts the effect. Can be overridden for custom click behavior. |
+| `void FixedUpdate(PlayerControl playerControl)`                           | Called each fixed update tick on the local player if this button is enabled. Override for per-tick logic.                                                                         |
+| `void FixedUpdateHandler(PlayerControl playerControl)`                    | Handles the timer countdown and button state each tick, then calls `FixedUpdate()`. Should not normally be overridden.                                                            |
+
+## Button Uses Mode
+
+The `UsesMode` property controls how limited uses behave across rounds. It accepts a `ButtonUsesMode` enum value:
+
+| Value      | Description                                     |
+| ---------- | ----------------------------------------------- |
+| `PerGame`  | Uses are tracked for the entire game. (default) |
+| `PerRound` | Uses reset at the start of each meeting round.  |
 
 # Targeting Buttons
 
-If you want your button to have a specific target type, like a button that targets players or dead bodies, you have to use the `CustomActionButton<T>` class, where `T` is a target type of type `MonoBehaviour`. This class is used to target specific objects in the game.
+If your button needs to target a specific object such as a player or a dead body, use `CustomActionButton<T>`, where `T` is a `MonoBehaviour` type. The API handles finding and tracking the target each update tick.
 
-Targeting buttons have a couple extra methods to override and properties to set.
+To access your target from inside the button, use the `Target` property of type `T?`.
 
-| Property         | Type                     | Description                                             |
-|------------------|--------------------------|---------------------------------------------------------|
-| `Distance`       | `float`                  | The maximum distance the target can be from the player. |
+The following additional property is available on targeting buttons:
 
-| Method Signature                | Description                                       |
-|---------------------------------|---------------------------------------------------|
-| `bool IsTargetValid(T? target)` | Determines if the target is valid for the button. |
-| `T? GetTarget()`                | Gets the target for the button.                   |
-| `void SetOutline(bool active)`  | Sets the outline of the target object.            |
+| Property   | Type    | Description                                                                                      |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `Distance` | `float` | The maximum distance the target can be from the player. Defaults to the role's ability distance. |
 
-To access your target from the button class, you can use the `Target` property, which is of type `T?`.
+The following additional methods must or can be overridden:
 
-Here is an example of a custom targeting button class:
+| Method Signature                | Description                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| `T? GetTarget()`                | Returns the current target, or null if none. Must be overridden.              |
+| `void SetOutline(bool active)`  | Sets the visual outline on the target object. Must be overridden.             |
+| `bool IsTargetValid(T? target)` | Returns whether the given target is valid. Defaults to checking for non-null. |
+| `void ResetTarget()`            | Clears the target and removes its outline.                                    |
+
+Here is an example of a targeting button:
+
 ```csharp
-
-[RegisterButton]
 public class FreezeButton : CustomActionButton<PlayerControl>
 {
     public override string Name => "Freeze";
     public override float Cooldown => 5f;
-    public override float EffectDuration => 0f;
-    public override int MaxUses => 0;
     public override LoadableAsset<Sprite> Sprite => ExampleAssets.ExampleButton;
+    public override bool PauseTimerInVent => true;
 
     protected override void OnClick()
     {
@@ -127,7 +142,7 @@ public class FreezeButton : CustomActionButton<PlayerControl>
 
     public override PlayerControl? GetTarget()
     {
-        return PlayerControl.LocalPlayer.GetClosestPlayer(true, Distance, false);
+        return PlayerControl.LocalPlayer.GetClosestPlayer(true, Distance);
     }
 
     public override void SetOutline(bool active)
@@ -148,4 +163,24 @@ public class FreezeButton : CustomActionButton<PlayerControl>
 ```
 
 ![freezeButton](https://github.com/user-attachments/assets/e27cdf84-f280-4aa6-b2c5-4dea5c152fec)<br>
-*The Freeze button targeting another player in the game.*
+_The Freeze button targeting another player in the game._
+
+# Multi-Target Buttons
+
+For buttons that operate on multiple targets at once, use `MultiTargetButton<T>`, where `T` is a `MonoBehaviour` type. Targets are stored in the `Targets` array property.
+
+The following additional properties are available:
+
+| Property     | Type    | Description                                                                 |
+| ------------ | ------- | --------------------------------------------------------------------------- |
+| `Distance`   | `float` | The maximum distance targets can be from the player.                        |
+| `MaxTargets` | `int`   | The maximum number of targets the button will track. Defaults to unlimited. |
+
+The following additional methods must or can be overridden:
+
+| Method Signature                         | Description                                                                 |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| `T[] GetTargets()`                       | Returns the array of current targets. Must be overridden.                   |
+| `void SetOutline(T target, bool active)` | Sets the visual outline on a given target. Must be overridden.              |
+| `bool IsTargetValid(T target)`           | Returns whether a given target is valid. Defaults to checking for non-null. |
+| `void ResetTarget()`                     | Clears all targets and removes their outlines.                              |
