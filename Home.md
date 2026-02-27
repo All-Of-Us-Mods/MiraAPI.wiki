@@ -27,15 +27,17 @@ To start using Mira API, you need to:
 2. Add a BepInDependency on your plugin class like this: `[BepInDependency(MiraApiPlugin.Id)]`
 3. Implement the IMiraPlugin interface on your plugin class.
 
-The IMiraPlugin interface has some methods and properties that need to be properly implemented for Mira API to function correctly:
+The `IMiraPlugin` interface has the following members that need to be implemented for Mira API to function correctly:
 
-- `public string OptionsTitleText { get; }`: Shown as the heading for your mod's section in the Game Options menu.
-- `public ConfigFile GetConfigFile()`: Returns the plugin's BepInEx config file. Used for persisting custom options.
-- `public string CustomOptionMenuNameOne { get; }` _(optional)_: Display name for the first custom options category. Defaults to `"Custom Category 1"`.
-- `public string CustomOptionMenuNameTwo { get; }` _(optional)_: Display name for the second custom options category. Defaults to `"Custom Category 2"`.
-- `public string ModifierMenuDescription { get; }` _(optional)_: Description shown in the Modifiers settings screen. Defaults to `"Configure modifiers and their settings here!"`.
-- `public string CustomOptionMenuOneDescription { get; }` _(optional)_: Description for the first custom category. Defaults to `"Apply game settings for this mod!"`.
-- `public string CustomOptionMenuTwoDescription { get; }` _(optional)_: Description for the second custom category. Defaults to `"Apply game settings for this mod!"`.
+| Member | Required | Default | Description |
+|---|---|---|---|
+| `string OptionsTitleText { get; }` | Yes | — | Shown as the heading for your mod's section in the Game Options menu. |
+| `ConfigFile GetConfigFile()` | Yes | — | Returns the plugin's BepInEx config file. Used for persisting custom options. |
+| `string CustomOptionMenuNameOne { get; }` | No | `"Custom Category 1"` | Display name for the first custom options category. |
+| `string CustomOptionMenuNameTwo { get; }` | No | `"Custom Category 2"` | Display name for the second custom options category. |
+| `string ModifierMenuDescription { get; }` | No | `"Configure modifiers and their settings here!"` | Description shown in the Modifiers settings screen. |
+| `string CustomOptionMenuOneDescription { get; }` | No | `"Apply game settings for this mod!"` | Description shown under the first custom options category. |
+| `string CustomOptionMenuTwoDescription { get; }` | No | `"Apply game settings for this mod!"` | Description shown under the second custom options category. |
 
 After following these steps, your plugin class should resemble this example one:
 
