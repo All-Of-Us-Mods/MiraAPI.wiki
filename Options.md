@@ -1,127 +1,240 @@
-﻿Options are pretty simple in Mira API. Mira API handles all the hard work behind the scenes, so developers only have to follow a few steps to create their custom options. 
+﻿Options are simple to create in Mira API. Mira handles synchronization, serialization, and UI rendering behind the scenes.
 
-The Options API is split up into Groups and Options. Every Option is required to be part of a Group.
+The Options API is split into Groups and Options. Every option must belong to a group.
 
 # Option Groups
 
-To create a group, you need to create a class that inherits from the `AbstractOptionGroup` abstract class.
-This class contains the following properties:
+To create a group, create a class that inherits from `AbstractOptionGroup`.
 
-| Property         | Type         | Required | Description                                                                                                                |
-|------------------|--------------|----------|----------------------------------------------------------------------------------------------------------------------------|
-| `GroupName`      | `string`     | Yes      | The name of the group.                                                                                                     |
-| `GroupVisible`   | `Func<bool>` | No       | A function that determines if the option is visible or not.                                                                |
-| `GroupColor`     | `Color`      | No       | The color of the group.                                                                                                    |
-| `OptionableType` | `Type?`      | No       | The "object" this option group will be associated with. Mira currently supports roles and modifiers as "Optionable" types. |
+| Property         | Type                                | Default              | Description                                                                                       |
+| ---------------- | ----------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------- |
+| `GroupName`      | `string`                            | Required             | The display name of the group.                                                                    |
+| `GroupVisible`   | `Func<bool>`                        | `() => true`         | Controls whether the group is visible in the options menu.                                        |
+| `GroupColor`     | `Color`                             | Default header color | The header color of the group in the options menu.                                                |
+| `GroupPriority`  | `uint`                              | `uint.MaxValue`      | Display order. Lower values appear first. Zero is highest priority.                               |
+| `OptionableType` | `Type?`                             | `null`               | Associates the group with a role or modifier type. Options appear in that object's settings menu. |
+| `ParentMenu`     | `MenuCategory`                      | `MenuCategory.Roles` | Which settings menu the group appears in.                                                         |
+| `Children`       | `ReadOnlyCollection<IModdedOption>` | —                    | Read-only list of all options registered in this group.                                           |
 
-Here is an example of a group class:
+`ShowInModifiersMenu` still exists but is deprecated. Use `ParentMenu` instead.
+
+## MenuCategory
+
+The `MenuCategory` enum controls which settings screen a group appears in:
+
+| Value       | Description                      |
+| ----------- | -------------------------------- |
+| `Game`      | General game options screen.     |
+| `Roles`     | Roles settings screen (default). |
+| `Modifiers` | Modifiers settings screen.       |
+| `CustomOne` | First custom settings screen.    |
+| `CustomTwo` | Second custom settings screen.   |
+
+When using `AbstractOptionGroup<T>`, `ParentMenu` is inferred automatically from `T`: `BaseModifier` maps to `Modifiers`, `RoleBehaviour` maps to `Roles`, and anything else maps to `Game`.
+
+Here is an example of a basic group:
+
 ```csharp
 public class MyOptionsGroup : AbstractOptionGroup
 {
-    public override string GroupName => "My Options"; // this is required
-    
-    [ModdedNumberOption("My Number Option", min: 0, max: 10)]
+    public override string GroupName => "My Options";
+    public override uint GroupPriority => 0; // display first
+
+    [ModdedNumberOption("My Number Option", 0, 10)]
     public float MyNumberOption { get; set; } = 5f;
 }
 ```
 
-To associate a group with a specific role or modifier,
-you can set the `OptionableType` property or use the generic parameter.
-This is useful for role-specific options or modifier-specific options.
+## Associating Groups with Roles or Modifiers
 
-Associating a group with a role will display the options in the role's settings menu,
-found by clicking the cog icon next to a role name.
-
-Associating a group with a modifier will display the options in the modifier's settings menu.
+To associate a group with a role or modifier, use the generic `AbstractOptionGroup<T>` or set `OptionableType` manually.
+Options in these groups appear in the settings menu for that specific role or modifier (accessible via the cog icon).
 
 ```csharp
-public class MyRoleOptionsGroup : AbstractOptionGroup<MyRole> // using generic parameter
+// Generic parameter — preferred
+public class MyRoleOptionsGroup : AbstractOptionGroup<MyRole>
 {
     public override string GroupName => "My Role Options";
-    
-    [ModdedNumberOption("My Role Uses", min: 0, max: 10)]
-    public float MyRoleUses { get; set; } = 5f;
+
+    [ModdedNumberOption("My Role Uses", 1, 5)]
+    public float MyRoleUses { get; set; } = 3f;
 }
 
+// Manual OptionableType
 public class MyModifierOptionsGroup : AbstractOptionGroup
 {
     public override string GroupName => "My Modifier Options";
+    public override Type OptionableType => typeof(MyModifier);
 
-    public override Type OptionableType => typeof(MyModifier); // setting the OptionableType property
-    
-    [ModdedNumberOption("My Modifier Uses", min: 0, max: 10)]
-    public float MyRoleUses { get; set; } = 5f;
+    [ModdedNumberOption("My Modifier Uses", 1, 5)]
+    public float MyModifierUses { get; set; } = 3f;
 }
 ```
 
 # Accessing Option Groups
 
-You can access any group class from any place in your code using the `OptionGroupSingleton` class like this:
+Use `OptionGroupSingleton<T>` to access any group from anywhere in your code:
+
 ```csharp
-// MyOptionsGroup is a class that inherits from AbstractOptionGroup
-var myGroup = OptionGroupSingleton<MyOptionsGroup>.Instance; // gets the instance of the group
-Logger<MyPlugin>.Info(myGroup.MyNumberOption); // prints the value of the option to the console
+var myGroup = OptionGroupSingleton<MyOptionsGroup>.Instance;
+Logger<MyPlugin>.Info(myGroup.MyNumberOption);
 ```
 
 # Creating Options
 
-Once you have an options group, there are two ways to make the actual options:
-- Use an Option Attribute with a property.
-- Create a ModdedOption property.
+There are two ways to create options inside a group:
+
+- **Option Attributes** — attach an attribute to a property. The property value acts as the default.
+- **ModdedOption Properties** — declare a typed option object directly, allowing full control over `Visible`, `ChangedEvent`, and other settings.
 
 ## Option Attributes
 
-This is an example of using an Option Attribute on a property:
+Attach an option attribute to a property in your group class. The property's initial value is the default.
+
 ```csharp
-// The first parameter is always the name of the option. The rest are dependent on the type of option.
-[ModdedNumberOption("Sussy level", min: 0, max: 10)]
-public float SussyLevel { get; set; } = 4f; // You can set a default value here.
+[ModdedNumberOption("Kill Cooldown", 0, 60, suffixType: MiraNumberSuffixes.Seconds)]
+public float KillCooldown { get; set; } = 30f;
 ```
 
-The following option attributes are currently available in Mira API:
+The available attributes and their signatures are:
+
 ```csharp
-ModdedEnumOption(string name, Type enumType, string[]? values = null)
-    
-ModdedNumberOption(
+[ModdedToggleOption(string title)]
+
+[ModdedEnumOption(string title, Type enumType, string[]? values = null)]
+
+[ModdedNumberOption(
     string title,
     float min,
     float max,
-    float increment=1
-    NumberSuffixes suffixType = NumberSuffixes.None,
+    float increment = 1,
+    MiraNumberSuffixes suffixType = MiraNumberSuffixes.None,
     string? formatString = null,
-    bool zeroInfinity = false)
-
-ModdedToggleOption(string name)
+    bool zeroInfinity = false)]
 ```
+
+`MiraNumberSuffixes` values: `None`, `Multiplier`, `Seconds`, `Percent`.
 
 ## ModdedOption Properties
 
-The main advantage to ModdedOption properties is the ability to set the Visible and ChangedEvent properties.
+Declare an option as a property of its type to get access to additional settings like `Visible`, `ChangedEvent`, and `IncludeInPreset`.
 
-The Visible property is a function that determines if the option is visible or not. The ChangedEvent property is a function that is called when the option is changed.
+Available option classes:
 
-Here is a list of the ModdedOption classes that Mira provides:
-- `ModdedEnumOption`
-- `ModdedNumberOption`
-- `ModdedToggleOption`
+| Class                 | Value type | Description                                                                                                        |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `ModdedToggleOption`  | `bool`     | A checkbox.                                                                                                        |
+| `ModdedNumberOption`  | `float`    | A numeric slider. Supports min/max, increment, suffix, and zero/negative display behavior.                         |
+| `ModdedEnumOption`    | `int`      | A string selector backed by a non-generic enum. Pass an `int` default and a `Type`.                                |
+| `ModdedEnumOption<T>` | `T` (enum) | A type-safe string selector. Pass a `T` default directly.                                                          |
+| `ModdedPlayerOption`  | `int`      | A player selector. Returns an index into the player list; use `GetPlayerValue()` to get the `NetworkedPlayerInfo`. |
 
-Here is an example class that uses these properties:
+### Common Option Properties
+
+All option objects expose these configurable properties:
+
+| Property           | Type                | Description                                                              |
+| ------------------ | ------------------- | ------------------------------------------------------------------------ |
+| `Visible`          | `Func<bool>`        | Controls whether the option is shown in the menu.                        |
+| `ChangedEvent`     | `Action<T>`         | Invoked when the option's value changes.                                 |
+| `IncludeInPreset`  | `bool`              | Whether the option is saved and loaded with presets. Defaults to `true`. |
+| `ConfigDefinition` | `ConfigDefinition?` | BepInEx config key used to persist the value across sessions.            |
+
+### ModdedNumberOption Constructors
+
+`ModdedNumberOption` has two constructor overloads.
+
+Simplified (recommended for most cases):
+
 ```csharp
+new ModdedNumberOption(
+    string title,
+    float defaultValue,
+    float min,
+    float max,
+    float increment,
+    MiraNumberSuffixes suffixType = MiraNumberSuffixes.None,
+    string? formatString = null,
+    bool zeroInfinity = false,
+    bool includeInPreset = true)
+```
+
+Advanced (custom zero/negative display strings):
+
+```csharp
+new ModdedNumberOption(
+    string title,
+    float defaultValue,
+    float min,
+    float max,
+    float increment,
+    string zeroBehavior,     // "∞", "#", or a custom word like "Off"
+    string negativeBehavior, // "∞", "#", or a custom word like "Off"
+    MiraNumberSuffixes suffixType = MiraNumberSuffixes.None,
+    string? formatString = null,
+    bool halfIncrements = false,
+    bool includeInPreset = true)
+```
+
+### ModdedPlayerOption
+
+`ModdedPlayerOption` lets the host select an in-game player. The `Value` property holds an index into the displayed player list, not a player ID. Use `GetPlayerValue()` to retrieve the `NetworkedPlayerInfo`.
+
+```csharp
+// allowNone: true (default) — value is -1 when none is selected
+public ModdedPlayerOption TargetPlayer { get; } = new("Target Player");
+
+// allowNone: false — always selects a player
+public ModdedPlayerOption RequiredPlayer { get; } = new("Required Player", allowNone: false);
+```
+
+You can also filter the player list:
+
+```csharp
+public ModdedPlayerOption ImpostorPlayer { get; } = new("Select Impostor")
+{
+    PlayerFilter = p => p.Role.IsImpostor,
+};
+```
+
+### Example
+
+```csharp
+public class ExampleOptions : AbstractOptionGroup
+{
+    public override string GroupName => "Example Options";
+    public override Color GroupColor => Color.green;
+
+    [ModdedToggleOption("Toggle Opt 1")]
+    public bool ToggleOpt { get; set; } = false;
+
+    [ModdedNumberOption("Number Opt", 0, 10, increment: .25f, formatString: "0.00", suffixType: MiraNumberSuffixes.Percent)]
+    public float NumberOpt { get; set; } = 4f;
+
+    [ModdedEnumOption("Best API", typeof(BestApi), ["Mira API", "Mitochondria", "Reactor"])]
+    public BestApi Opt { get; set; } = BestApi.MiraAPI;
+}
+
 public class ExampleOptions2 : AbstractOptionGroup
 {
     public override string GroupName => "Example Options 2";
+    public override uint GroupPriority => 0; // display first
 
     public ModdedToggleOption ToggleOpt1 { get; } = new("Toggle Option 1", false);
 
     public ModdedToggleOption ToggleOpt2 { get; } = new("Toggle Option 2", false)
     {
-        Visible = () => OptionGroupSingleton<ExampleOptions2>.Instance.ToggleOpt1.Value,
+        // ModdedToggleOption implicitly converts to bool
+        Visible = () => OptionGroupSingleton<ExampleOptions2>.Instance.ToggleOpt1,
     };
 
-    public ModdedEnumOption EnumOpt { get; } = new("Enum Opt", 0, typeof(TestingData))
+    // Generic ModdedEnumOption<T> — type-safe, no need to pass typeof()
+    public ModdedEnumOption<TestingData> EnumOpt { get; } = new("Enum Opt", TestingData.Happy)
     {
         ChangedEvent = x => Logger<ExamplePlugin>.Info($"changed Enum Opt to {x}"),
     };
+
+    public ModdedPlayerOption PlayerOption { get; } = new("Select Player");
 }
 
 public enum TestingData
@@ -131,3 +244,7 @@ public enum TestingData
     Neutral,
 }
 ```
+
+# Presets
+
+Mira automatically integrates options with BepInEx's configuration system. Options that have `IncludeInPreset` set to `true` (the default) can be saved and loaded as named presets from within the game's options screen. Each preset is stored as a separate BepInEx config file scoped to the plugin that registered the options.
