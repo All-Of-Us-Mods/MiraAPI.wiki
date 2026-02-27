@@ -38,21 +38,21 @@ myButton.ResetCooldownAndOrEffect();
 
 The following properties can be overridden to define the button's behavior:
 
-| Property                    | Type                    | Default                     | Description                                                                                                      |
-| --------------------------- | ----------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `Name`                      | `string`                | (abstract)                  | The name and label text of the button.                                                                           |
-| `Cooldown`                  | `float`                 | (abstract)                  | The cooldown duration in seconds.                                                                                |
-| `InitialCooldown`           | `float`                 | `Cooldown`                  | The cooldown applied at the start of the game.                                                                   |
-| `Sprite`                    | `LoadableAsset<Sprite>` | (abstract)                  | The sprite of the button.                                                                                        |
-| `EffectDuration`            | `float`                 | `0`                         | The duration of the button's timed effect in seconds. When set to zero, the button will not have a timed effect. |
-| `MaxUses`                   | `int`                   | `0` (infinite)              | The maximum number of times the button can be used. Set to `0` for unlimited uses when `ZeroIsInfinite` is true. |
-| `UsesMode`                  | `ButtonUsesMode`        | `ButtonUsesMode.PerGame`    | Controls whether uses reset each round or persist for the whole game.                                            |
-| `Keybind`                   | `BaseKeybind?`          | `null`                      | An optional keybind that triggers the button. If null, no keybind is registered.                                 |
-| `CooldownTimerFormatString` | `string`                | `"0"`                       | The format string for the cooldown timer text.                                                                   |
-| `PauseTimerInVent`          | `bool`                  | `false`                     | When true, the cooldown and effect timer will not decrease while the player is venting.                          |
-| `TextOutlineColor`          | `Color`                 | `Color.clear`               | The color of the text outline on the button. Set to `Color.clear` to disable.                                    |
-| `Location`                  | `ButtonLocation`        | `ButtonLocation.BottomLeft` | The location of the button on the screen. Supports `BottomLeft` and `BottomRight`.                               |
-| `ZeroIsInfinite`            | `bool`                  | `true`                      | When true, `MaxUses` of `0` means unlimited. When false, unlimited is indicated by `-1`.                         |
+| Property                    | Type                    | Default                     | Description                                                                                                                                                                 |
+| --------------------------- | ----------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Name`                      | `string`                | (abstract)                  | The name and label text of the button.                                                                                                                                      |
+| `Cooldown`                  | `float`                 | (abstract)                  | The cooldown duration in seconds.                                                                                                                                           |
+| `InitialCooldown`           | `float`                 | `Cooldown`                  | The cooldown applied at the start of the game.                                                                                                                              |
+| `Sprite`                    | `LoadableAsset<Sprite>` | (abstract)                  | The sprite of the button.                                                                                                                                                   |
+| `EffectDuration`            | `float`                 | `0`                         | The duration of the button's timed effect in seconds. When set to zero, the button will not have a timed effect.                                                            |
+| `MaxUses`                   | `int`                   | `0` (infinite)              | The maximum number of times the button can be used. Set to `0` for unlimited uses when `ZeroIsInfinite` is true.                                                            |
+| `UsesMode`                  | `ButtonUsesMode`        | `ButtonUsesMode.PerGame`    | Controls whether uses reset each round or persist for the whole game.                                                                                                       |
+| `Keybind`                   | `BaseKeybind?`          | `null`                      | An optional keybind that triggers the button. If null, no keybind is registered. Consider using `MiraGlobalKeybinds` for cross-mod compatibility. See [Keybinds](Keybinds). |
+| `CooldownTimerFormatString` | `string`                | `"0"`                       | The format string for the cooldown timer text.                                                                                                                              |
+| `PauseTimerInVent`          | `bool`                  | `false`                     | When true, the cooldown and effect timer will not decrease while the player is venting.                                                                                     |
+| `TextOutlineColor`          | `Color`                 | `Color.clear`               | The color of the text outline on the button. Set to `Color.clear` to disable.                                                                                               |
+| `Location`                  | `ButtonLocation`        | `ButtonLocation.BottomLeft` | The location of the button on the screen. Supports `BottomLeft` and `BottomRight`.                                                                                          |
+| `ZeroIsInfinite`            | `bool`                  | `true`                      | When true, `MaxUses` of `0` means unlimited. When false, unlimited is indicated by `-1`.                                                                                    |
 
 The following properties cannot be overridden but can be read to access the button's current state:
 

@@ -158,3 +158,25 @@ The following methods exist to customize and interact with your role:
 | `FreeplayFolder`           | `string`                    | Team folder name (`"Crewmate"`, `"Impostor"`, or `"Neutral"`)                                   | The folder this role is placed in within the freeplay role selection menu.                                                                         |
 | `RoleHintType`             | `RoleHintType`              | `RoleHintType.RoleTab`                                                                          | The style of hint shown to the player. `None` disables hints, `TaskHint` uses the vanilla task-hint style, `RoleTab` uses Mira's custom role tab.  |
 | `GhostRole`                | `RoleTypes`                 | `ImpostorGhost` for Impostor, `CrewmateGhost` otherwise                                         | The ghost role assigned to the player when they die.                                                                                               |
+
+## Additional `CustomRoleUtils` Methods
+
+The following static methods in `CustomRoleUtils` are available for querying active roles:
+
+| Method                                                       | Description                                                                            |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `CustomRoleUtils.GetActiveRolesOfTeam(ModdedRoleTeams team)` | Returns all active role instances belonging to the given team.                         |
+| `CustomRoleUtils.GetActiveRolesOfType<T>()`                  | Returns all active role instances of type `T`.                                         |
+| `CustomRoleUtils.GetIntroSound(RoleTypes roleType)`          | Returns the intro sound for any role (custom or vanilla) by its `RoleTypes` value.     |
+| `role.IsCustomRole()`                                        | Extension method on `RoleBehaviour`. Returns `true` if the role is a Mira custom role. |
+
+```csharp
+// Get all active impostor roles
+var impostors = CustomRoleUtils.GetActiveRolesOfTeam(ModdedRoleTeams.Impostor);
+
+// Get all active instances of a specific role type
+var killers = CustomRoleUtils.GetActiveRolesOfType<NeutralKillerRole>();
+
+// Check if a role behaviour is a custom Mira role
+if (someRole.IsCustomRole()) { /* ... */ }
+```

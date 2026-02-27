@@ -248,3 +248,29 @@ public enum TestingData
 # Presets
 
 Mira automatically integrates options with BepInEx's configuration system. Options that have `IncludeInPreset` set to `true` (the default) can be saved and loaded as named presets from within the game's options screen. Each preset is stored as a separate BepInEx config file scoped to the plugin that registered the options.
+
+## `OptionPreset`
+
+An `OptionPreset` represents a named snapshot of your mod's option values.
+
+| Member                              | Type             | Description                                                                    |
+| ----------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| `Name`                              | `string`         | The display name of the preset.                                                |
+| `Plugin`                            | `MiraPluginInfo` | The plugin this preset belongs to.                                             |
+| `PluginConfig`                      | `ConfigFile`     | The plugin's main config file.                                                 |
+| `PresetConfig`                      | `ConfigFile`     | The config file that stores this preset's values.                              |
+| `LoadPreset()`                      | `void`           | Applies all preset values to the live options and syncs them to other clients. |
+| `IsOptionInPreset(OptionBehaviour)` | `bool`           | Returns `true` if the given option has a saved value in this preset.           |
+
+Presets are created and managed through the in-game options UI. Each preset config file is placed in the BepInEx config folder alongside the plugin's main config.
+
+### `IModdedOption` Preset Methods
+
+Individual option objects expose two methods for preset integration:
+
+| Method                                                           | Description                                                                                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `SaveToPreset(ConfigFile presetConfig, bool useDefault = false)` | Saves the option's current value (or its default when `useDefault` is true) to the given preset config. |
+| `LoadFromPreset(ConfigFile presetConfig)`                        | Loads the option's value from the preset config, if a matching key is present.                          |
+
+These are called automatically by `LoadPreset()` and the preset save UI. You only need them if you are managing presets manually.
